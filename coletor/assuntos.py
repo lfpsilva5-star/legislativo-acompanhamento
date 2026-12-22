@@ -124,14 +124,16 @@ def classes_norma(i):
         return i, []
 
 
-def aplicar(quadros, ano):
+def conhecidos(quadros):
+    """Assuntos oficiais já gravados, para não consultar de novo."""
+    return {referencia(a): a["assuntos"] for q in quadros for i in q["itens"] for a in (i, *i.get("pauta", []))
+            if a.get("assuntos") and not a.get("deduzido") and referencia(a)}
+
+
+def aplicar(quadros, ano, oficiais=None):
     """Preenche `assuntos` nos itens e nas pautas; `deduzido` marca o que não veio de fonte oficial."""
     alvos = [(a, i) for q in quadros for i in q["itens"] for a in (i, *i.get("pauta", []))]
-    oficiais, faltam = {}, {}
-    for a, _ in alvos:
-        r = referencia(a)
-        if r and a.get("assuntos") and not a.get("deduzido"):
-            oficiais[r] = a["assuntos"]  # já classificado em coleta anterior
+    oficiais, faltam = {**(oficiais or {}), **conhecidos(quadros)}, {}
     for a, dono in alvos:
         r = referencia(a)
         if r and r not in oficiais and not dono.get("massa"):

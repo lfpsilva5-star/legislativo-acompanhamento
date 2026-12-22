@@ -9,6 +9,13 @@ import requests
 
 AGENTE = "legislativo-por-dia/1.0"
 _local = threading.local()
+_limite = float("inf")
+
+
+def definir_prazo(segundos):
+    """Depois do prazo, novas consultas falham na hora e a fonte fica para a próxima coleta."""
+    global _limite
+    _limite = time.monotonic() + segundos
 
 
 def sessao():
@@ -18,9 +25,11 @@ def sessao():
     return _local.s
 
 
-def baixar(url, params=None, tentativas=4, espera=60):
+def baixar(url, params=None, tentativas=4, espera=30):
     erro = None
     for n in range(tentativas):
+        if time.monotonic() > _limite:
+            raise RuntimeError(f"{url}: prazo da coleta esgotado")
         try:
             r = sessao().get(url, params=params, timeout=(15, espera))
             if r.status_code == 429 or r.status_code >= 500:

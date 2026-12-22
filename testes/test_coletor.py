@@ -7,7 +7,7 @@ import pytest
 
 from coletor import assuntos, camara, diario, senado
 from coletor.__main__ import coletar, periodo
-from coletor.rede import limpar
+from coletor.rede import baixar, definir_prazo, limpar
 
 
 @pytest.mark.parametrize("textos,plen,esperado", [
@@ -117,3 +117,19 @@ def test_assunto_do_senado():
 def test_temas_da_camara_sem_repeticao():
     temas = [t for v in assuntos.ASSUNTOS.values() for t in v[1]]
     assert len(temas) == len(set(temas)) == 32
+
+
+def test_prazo_esgotado_falha_sem_consultar():
+    definir_prazo(-1)
+    try:
+        with pytest.raises(RuntimeError, match="prazo"):
+            baixar("https://exemplo.invalid")
+    finally:
+        definir_prazo(float("inf"))
+
+
+def test_assunto_ja_conhecido_nao_e_consultado_de_novo(monkeypatch):
+    monkeypatch.setattr(assuntos, "temas_camara", lambda *a: pytest.fail("consultou de novo"))
+    i = {"titulo": "PL 1/2026", "ementa": "", "url": "https://www.camara.leg.br/propostas-legislativas/1"}
+    assuntos.aplicar([{"itens": [i]}], 2026, {("cd", "1"): ["pen"]})
+    assert i["assuntos"] == ["pen"]

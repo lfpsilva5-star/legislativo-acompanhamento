@@ -18,7 +18,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: painel
+  # A publicação de código não espera uma coleta em andamento.
+  group: painel-${{ github.event_name == 'push' && 'codigo' || 'coleta' }}
   cancel-in-progress: false
 
 jobs:
@@ -42,6 +43,7 @@ jobs:
         id: coletar
         if: github.event_name != 'push'
         continue-on-error: true
+        timeout-minutes: 30
         env:
           INICIO: ${{ inputs.inicio }}
           INLABS_EMAIL: ${{ secrets.INLABS_EMAIL }}

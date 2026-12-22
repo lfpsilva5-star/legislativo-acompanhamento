@@ -8,10 +8,12 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from . import assuntos, camara, diario, senado
+from .rede import definir_prazo
 
 BRASILIA = timezone(timedelta(hours=-3))
 DADOS = Path(__file__).resolve().parent.parent / "site" / "dados"
 JANELA, MAXIMO = 7, 30
+PRAZO_FONTES, PRAZO_ASSUNTOS = 15 * 60, 5 * 60
 
 
 def ler(p, padrao):
@@ -47,11 +49,16 @@ def coletar(fontes, ini, fim, pasta, agora, classificar=None):
     resumo = {d: ler(pasta / f"{d}.json", vazio()) for d in dias}
     tram = {d: ler(pasta / f"{d}-tramitacao.json", vazio()) for d in dias}
 
+    antes = assuntos.conhecidos([*resumo.values(), *tram.values()])
+    definir_prazo(PRAZO_FONTES)
+
     def executar(nome):
         t = time.time()
         try:
             print(f"inicia {nome}", flush=True)
-            return fontes[nome](ini, fim), None, time.time() - t
+            achados = fontes[nome](ini, fim)
+            print(f"termina {nome}", flush=True)
+            return achados, None, time.time() - t
         except Exception as e:  # uma fonte fora do ar não derruba as demais
             return None, e, time.time() - t
 
@@ -71,7 +78,8 @@ def coletar(fontes, ini, fim, pasta, agora, classificar=None):
             print(f"FALHOU {nome}: {erro}", flush=True)
     if classificar:
         t = time.time()
-        classificar([*resumo.values(), *tram.values()], int(fim[:4]))
+        definir_prazo(PRAZO_ASSUNTOS)
+        classificar([*resumo.values(), *tram.values()], int(fim[:4]), antes)
         print(f"ok     assuntos em {time.time() - t:.0f}s", flush=True)
     status["atualizado"] = agora
     status["assuntos"] = {k: v[0] for k, v in assuntos.ASSUNTOS.items()}
