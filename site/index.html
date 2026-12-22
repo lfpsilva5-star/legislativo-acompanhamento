@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legislativo por dia</title>
+<meta name="description" content="Normas, votações, sessões e projetos do Congresso Nacional, dia a dia, a partir dos dados abertos oficiais.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 14h12a6 6 0 0 0-12 0zM18 8h12a6 6 0 0 1-12 0zM2 20h28v4H2z' fill='%23175c43'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<div class="moldura">
+  <aside>
+    <p class="marca">Legislativo por dia</p>
+    <details id="calendario" open><summary>Escolher o dia</summary><div id="mes"></div></details>
+    <p class="fontes" id="fontes"></p>
+  </aside>
+  <main id="conteudo" tabindex="-1">
+    <header>
+      <div class="dia">
+        <button id="anterior" type="button" aria-label="Dia anterior">‹</button>
+        <h1 id="data" aria-live="polite">Carregando</h1>
+        <button id="seguinte" type="button" aria-label="Dia seguinte">›</button>
+      </div>
+      <p id="resumo" class="resumo"></p>
+      <p id="aviso" class="aviso" hidden></p>
+    </header>
+    <form id="filtros" role="search">
+      <label class="busca">Buscar<input id="busca" type="search" autocomplete="off" placeholder="PL 2338/2023, Código Penal"></label>
+      <label>Casa<select id="casa">
+        <option value="">Todas</option><option value="CD">Câmara</option>
+        <option value="SF">Senado</option><option value="CN">Congresso</option></select></label>
+      <label class="caixa"><input id="todos" type="checkbox"> Em todos os dias</label>
+      <details id="assuntos"><summary id="assuntos-titulo">Filtrar por assunto</summary>
+        <fieldset><legend>Marque um ou mais assuntos. A escolha fica salva neste navegador.</legend>
+          <div id="opcoes"></div></fieldset>
+        <button id="limpar" class="mais" type="button" hidden>Limpar assuntos</button>
+      </details>
+    </form>
+    <div id="secoes"></div>
+  </main>
+</div>
+<script src="painel.js"></script>
+</body>
+</html>
